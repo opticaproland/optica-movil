@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Proland Óptica – Gestión de Consultas</title>
+  <meta name="description" content="App privada de gestión de consultas oftalmológicas para Óptica Proland." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-inner container">
+      <div class="logo-area">
+        <div class="logo-icon">👁️</div>
+        <div>
+          <h1 class="logo-text">Proland Óptica</h1>
+          <span class="logo-sub">Sistema de Gestión Interna</span>
+        </div>
+      </div>
+      <nav class="nav-tabs">
+        <button class="nav-btn active" data-tab="dashboard" id="nav-dashboard">Dashboard</button>
+        <button class="nav-btn" data-tab="pacientes" id="nav-pacientes">Pacientes</button>
+        <button class="nav-btn" data-tab="cargar" id="nav-cargar">Cargar Planilla</button>
+        <button class="nav-btn" data-tab="historial" id="nav-historial">Historial</button>
+      </nav>
+      <button class="btn-api" id="btn-api" title="Configurar API Key Gemini">⚙️ API Key</button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="main container">
+
+    <!-- ======== TAB: DASHBOARD ======== -->
+    <section id="tab-dashboard" class="tab-section active">
+
+      <!-- Day Header -->
+      <div class="day-header">
+        <div>
+          <h2 class="day-title">Cierre del Día</h2>
+          <p class="day-subtitle" id="day-subtitle">Cooperativa La Barrereña · Eusebio Ayala · Viernes 06/03/2026</p>
+        </div>
+        <div class="day-badge">
+          <span class="badge-label">Consulta activa</span>
+          <span class="badge-date" id="badge-fecha">06/03/2026</span>
+        </div>
+      </div>
+
+      <!-- ACTIVOS / PASIVOS Grid -->
+      <div class="ap-grid">
+
+        <!-- ACTIVOS -->
+        <div class="ap-card activos-card">
+          <div class="ap-card-header">
+            <span class="ap-icon">📈</span>
+            <h3>ACTIVOS – Ingresos</h3>
+          </div>
+
+          <div class="ap-section-label">Generado en el día</div>
+          <div class="ap-rows" id="activos-generado">
+            <div class="ap-row"><span>Total ventas realizadas</span><span class="amount positive" id="a-ventas">Gs.
+                11.780.000</span></div>
+            <div class="ap-row"><span>Consultas cobradas</span><span class="amount positive" id="a-consultas">Gs.
+                2.120.000</span></div>
+            <div class="ap-row total-row"><span>Total generado</span><span class="amount positive" id="a-total-gen">Gs.
+                13.900.000</span></div>
+          </div>
+
+          <div class="ap-section-label" style="margin-top:16px">Cobrado efectivo</div>
+          <div class="ap-rows" id="activos-cobrado">
+            <div class="ap-row"><span>Consultas en caja</span><span class="amount cash" id="a-cob-consultas">Gs.
+                2.120.000</span></div>
+            <div class="ap-row"><span>Señas cobradas (30 ventas)</span><span class="amount cash" id="a-cob-senas">Gs.
+                4.240.000</span></div>
+            <div class="ap-row total-row"><span>Total en caja</span><span class="amount cash" id="a-cob-total">Gs.
+                6.360.000</span></div>
+          </div>
+
+          <div class="ap-section-label" style="margin-top:16px">Cuentas por cobrar</div>
+          <div class="ap-rows">
+            <div class="ap-row"><span>Saldo pendiente (ventas − señas)</span><span class="amount pending"
+                id="a-pendiente">Gs. 7.540.000</span></div>
+          </div>
+        </div>
+
+        <!-- PASIVOS -->
+        <div class="ap-card pasivos-card">
+          <div class="ap-card-header">
+            <span class="ap-icon">📉</span>
+            <h3>PASIVOS – Costos</h3>
+          </div>
+
+          <div class="ap-section-label">Operativos del día</div>
+          <div class="ap-rows" id="pasivos-rows">
+            <div class="ap-row"><span>Pago Doctora</span><span class="amount negative" id="p-dra">Gs. 2.500.000</span>
+            </div>
+            <div class="ap-row"><span>Diferencia Doctora</span><span class="amount negative" id="p-dif-dra">Gs.
+                380.000</span></div>
+            <div class="ap-row"><span>Armazones Doctora (18 × 45.000)</span><span class="amount negative"
+                id="p-arm-dra">Gs. 810.000</span></div>
+            <div class="ap-row"><span>Peaje</span><span class="amount negative" id="p-peaje">Gs. 30.000</span></div>
+            <div class="ap-row"><span>Bolt (traslado)</span><span class="amount negative" id="p-bolt">Gs. 330.000</span>
+            </div>
+            <div class="ap-row"><span>Día Eli</span><span class="amount negative" id="p-eli">Gs. 150.000</span></div>
+          </div>
+
+          <div class="ap-section-label" style="margin-top:16px">Costos de Laboratorio <span class="lab-hint">(por venta
+              × unidades)</span></div>
+          <div class="lab-grid">
+            <div class="lab-row">
+              <span class="lab-label">🔭 Cristal + Armazón</span>
+              <div class="lab-inputs">
+                <div class="lab-field"><label>Costo unit.</label><input type="number" id="lab-cristal-unit" value="0"
+                    min="0" step="1000" /></div>
+                <div class="lab-field"><label>Cantidad</label><input type="number" id="lab-cristal-qty" value="30"
+                    min="0" /></div>
+                <span class="lab-total amount negative" id="lab-cristal-total">Gs. 0</span>
+              </div>
+            </div>
+            <div class="lab-row">
+              <span class="lab-label">📦 Estuche</span>
+              <div class="lab-inputs">
+                <div class="lab-field"><label>Costo unit.</label><input type="number" id="lab-estuche-unit" value="0"
+                    min="0" step="500" /></div>
+                <div class="lab-field"><label>Cantidad</label><input type="number" id="lab-estuche-qty" value="30"
+                    min="0" /></div>
+                <span class="lab-total amount negative" id="lab-estuche-total">Gs. 0</span>
+              </div>
+            </div>
+            <div class="lab-row">
+              <span class="lab-label">🧹 Paño</span>
+              <div class="lab-inputs">
+                <div class="lab-field"><label>Costo unit.</label><input type="number" id="lab-pano-unit" value="0"
+                    min="0" step="500" /></div>
+                <div class="lab-field"><label>Cantidad</label><input type="number" id="lab-pano-qty" value="30"
+                    min="0" /></div>
+                <span class="lab-total amount negative" id="lab-pano-total">Gs. 0</span>
+              </div>
+            </div>
+            <div class="lab-row">
+              <span class="lab-label">🛅 Bolsa Proland</span>
+              <div class="lab-inputs">
+                <div class="lab-field"><label>Costo unit.</label><input type="number" id="lab-bolsa-unit" value="0"
+                    min="0" step="500" /></div>
+                <div class="lab-field"><label>Cantidad</label><input type="number" id="lab-bolsa-qty" value="30"
+                    min="0" /></div>
+                <span class="lab-total amount negative" id="lab-bolsa-total">Gs. 0</span>
+              </div>
+            </div>
+          </div>
+          <div class="ap-row" style="margin-top:4px">
+            <span>Subtotal Laboratorio</span>
+            <span class="amount negative" id="p-lab-subtotal">Gs. 0</span>
+          </div>
+
+          <div class="ap-row total-row" style="margin-top:10px">
+            <span>TOTAL COSTOS</span>
+            <span class="amount negative" id="p-total">Gs. 4.200.000</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- UTILIDAD -->
+      <div class="utilidad-grid">
+        <div class="util-card util-devengada">
+          <p class="util-label">Utilidad Devengada</p>
+          <p class="util-subtitle">Todo lo generado − costos</p>
+          <p class="util-amount" id="u-devengada">Gs. 9.700.000</p>
+          <p class="util-formula" id="u-dev-formula">13.900.000 − 4.200.000</p>
+        </div>
+        <div class="util-card util-caja">
+          <p class="util-label">Caja Neta del Día</p>
+          <p class="util-subtitle">Cobrado efectivo − costos</p>
+          <p class="util-amount" id="u-caja">Gs. 2.160.000</p>
+          <p class="util-formula" id="u-caja-formula">6.360.000 − 4.200.000</p>
+        </div>
+        <div class="util-card util-pendiente">
+          <p class="util-label">Por Cobrar</p>
+          <p class="util-subtitle">Saldo a recuperar</p>
+          <p class="util-amount pending" id="u-pendiente">Gs. 7.540.000</p>
+          <p class="util-formula">Señas cobradas parcialmente</p>
+        </div>
+      </div>
+
+      <!-- RESUMEN OPERATIVO -->
+      <div class="section-title">Resumen Operativo</div>
+      <div class="op-grid">
+        <div class="op-card"><span class="op-num" id="op-atendidos">50</span><span class="op-label">Pacientes
+            atendidos</span></div>
+        <div class="op-card"><span class="op-num" id="op-recetas">45</span><span class="op-label">Recetas
+            realizadas</span></div>
+        <div class="op-card"><span class="op-num green" id="op-ventas">30</span><span class="op-label">Ventas
+            cerradas</span></div>
+        <div class="op-card"><span class="op-num yellow" id="op-avisaran">8</span><span class="op-label">Avisarán
+            después</span></div>
+        <div class="op-card"><span class="op-num" id="op-socios">34</span><span class="op-label">Socios</span></div>
+        <div class="op-card"><span class="op-num" id="op-part">16</span><span class="op-label">Particulares</span></div>
+        <div class="op-card"><span class="op-num" id="op-arm-dra">18</span><span class="op-label">Armazón Doctora</span>
+        </div>
+        <div class="op-card"><span class="op-num" id="op-arm-proland">3</span><span class="op-label">Armazón
+            Proland</span></div>
+        <div class="op-card"><span class="op-num" id="op-propios">11</span><span class="op-label">Armazón Propio</span>
+        </div>
+      </div>
+
+      <!-- INDICADORES -->
+      <div class="section-title">Indicadores Clave</div>
+      <div class="ind-grid">
+        <div class="ind-card"><span class="ind-icon">🎯</span>
+          <p class="ind-val" id="ind-conv-at">60%</p>
+          <p class="ind-label">Conversión s/ atendidos</p>
+          <p class="ind-sub">30 / 50</p>
+        </div>
+        <div class="ind-card"><span class="ind-icon">📋</span>
+          <p class="ind-val" id="ind-conv-rec">66,7%</p>
+          <p class="ind-label">Conversión s/ recetas</p>
+          <p class="ind-sub">30 / 45</p>
+        </div>
+        <div class="ind-card"><span class="ind-icon">💰</span>
+          <p class="ind-val" id="ind-ticket">Gs. 392.667</p>
+          <p class="ind-label">Ticket promedio venta</p>
+          <p class="ind-sub">11.780.000 / 30</p>
+        </div>
+        <div class="ind-card"><span class="ind-icon">🤝</span>
+          <p class="ind-val" id="ind-sena-prom">Gs. 141.333</p>
+          <p class="ind-label">Seña promedio</p>
+          <p class="ind-sub">4.240.000 / 30</p>
+        </div>
+        <div class="ind-card"><span class="ind-icon">⏳</span>
+          <p class="ind-val" id="ind-saldo-prom">Gs. 251.333</p>
+          <p class="ind-label">Saldo prom. pendiente</p>
+          <p class="ind-sub">7.540.000 / 30</p>
+        </div>
+        <div class="ind-card"><span class="ind-icon">📊</span>
+          <p class="ind-val" id="ind-cobro-pct">45,8%</p>
+          <p class="ind-label">Cobro inmediato</p>
+          <p class="ind-sub">6.360.000 / 13.900.000</p>
+        </div>
+      </div>
+
+      <!-- OBSERVACIONES -->
+      <div class="section-title">Observaciones del Día</div>
+      <div class="obs-grid">
+        <div class="obs-card warning">
+          <div class="obs-icon">⚠️</div>
+          <div>
+            <h4>Diferencia en consulta total</h4>
+            <p>Por cantidad de pacientes: 34×40.000 + 16×50.000 = <strong>2.160.000</strong>. Registrado en el resumen:
+              <strong>2.120.000</strong>. Diferencia: <strong>40.000 Gs.</strong>
+            </p>
+          </div>
+        </div>
+        <div class="obs-card warning">
+          <div class="obs-icon">⚠️</div>
+          <div>
+            <h4>Clasificación de armazones</h4>
+            <p>Armazón Dra (18) + Proland (3) + Propio (11) = <strong>32</strong>. Ventas cerradas: <strong>30</strong>.
+              Posible duplicación o categoría no excluyente. Revisar.</p>
+          </div>
+        </div>
+        <div class="obs-card info">
+          <div class="obs-icon">💳</div>
+          <div>
+            <h4>Pago por transferencia</h4>
+            <p>Ignacia Ortíz de Galeano – CI 901.940 – pagó la consulta por transferencia bancaria (marcado en planilla
+              de agendamiento).</p>
+          </div>
+        </div>
+        <div class="obs-card info">
+          <div class="obs-icon">📦</div>
+          <div>
+            <h4>Pendientes de seguimiento</h4>
+            <p>8 pacientes avisarán · 3 se fueron por armazón y no volvieron · 1 va a ver el armazón · 2 solo consulta ·
+              1 no quiere usar</p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ======== TAB: PACIENTES ======== -->
+    <section id="tab-pacientes" class="tab-section">
+      <div class="day-header">
+        <div>
+          <h2 class="day-title">Pacientes del Día</h2>
+          <p class="day-subtitle">Todos los pacientes registrados en las planillas · 06/03/2026</p>
+        </div>
+        <div class="search-box">
+          <input type="text" id="search-pacientes" placeholder="🔍 Buscar paciente…" />
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table" id="tabla-pacientes">
+          <thead>
+            <tr>
+              <th>N°</th>
+              <th>Paciente</th>
+              <th>Teléfono</th>
+              <th>CI</th>
+              <th>Consulta</th>
+              <th>Venta</th>
+              <th>Seña</th>
+              <th>Saldo</th>
+              <th>Cód. Armazón</th>
+              <th>Tipo Grad.</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-pacientes">
+            <!-- Generado por JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ======== TAB: CARGAR PLANILLA ======== -->
+    <section id="tab-cargar" class="tab-section">
+      <div class="day-header">
+        <div>
+          <h2 class="day-title">Cargar Planilla con IA</h2>
+          <p class="day-subtitle">Subí todas las páginas de la planilla juntas — Gemini analiza cada foto y combina los
+            datos</p>
+        </div>
+      </div>
+
+      <div class="upload-area" id="upload-area">
+        <div class="upload-inner" id="upload-dropzone">
+          <div class="upload-icon">📸</div>
+          <p class="upload-title">Arrastrá las fotos aquí o hacé click para seleccionar</p>
+          <p class="upload-hint">Podés seleccionar <strong>varias fotos a la vez</strong> (todas las páginas de la
+            planilla) · JPG, PNG, WEBP</p>
+          <input type="file" id="file-input" accept="image/*" multiple hidden />
+          <button class="btn-primary" id="btn-select-file">Seleccionar fotos</button>
+        </div>
+      </div>
+
+      <!-- Previsualización múltiple -->
+      <div class="preview-area hidden" id="preview-area">
+        <div class="preview-header">
+          <h3>Páginas seleccionadas <span id="preview-count" class="preview-badge"></span></h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn-ghost" id="btn-add-more">+ Agregar más fotos</button>
+            <button class="btn-ghost" id="btn-clear-preview">✕ Limpiar todo</button>
+          </div>
+        </div>
+        <div class="multi-preview-grid" id="multi-preview-grid">
+          <!-- Thumbnails generados por JS -->
+        </div>
+        <div class="analyze-actions">
+          <button class="btn-primary btn-analyze" id="btn-analyze">
+            <span id="analyze-icon">🤖</span>
+            <span id="analyze-text">Analizar todas con IA</span>
+          </button>
+          <!-- Barra de progreso -->
+          <div class="progress-wrap hidden" id="progress-wrap">
+            <div class="progress-bar" id="progress-bar"></div>
+            <span class="progress-label" id="progress-label">Analizando página 1 de 1…</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ia-result hidden" id="ia-result">
+        <div class="ia-result-header">
+          <h3>Resultado combinado de la IA</h3>
+          <button class="btn-ghost" id="btn-accept-result">✅ Aceptar e incorporar datos</button>
+        </div>
+        <div class="ia-result-body" id="ia-result-body">
+          <!-- Resultado JSON o tabla aquí -->
+        </div>
+        <div class="ia-raw hidden" id="ia-raw-wrap">
+          <h4>Texto crudo de la IA (todas las páginas)</h4>
+          <pre id="ia-raw-text"></pre>
+        </div>
+        <button class="btn-ghost btn-toggle-raw" id="btn-toggle-raw">Ver texto crudo</button>
+      </div>
+    </section>
+
+    <!-- ======== TAB: HISTORIAL ======== -->
+    <section id="tab-historial" class="tab-section">
+      <div class="day-header">
+        <div>
+          <h2 class="day-title">Historial de Consultas</h2>
+          <p class="day-subtitle">Todos los días cargados en el sistema</p>
+        </div>
+        <button class="btn-primary" id="btn-nueva-consulta">+ Nueva Consulta</button>
+      </div>
+      <div class="historial-list" id="historial-list">
+        <!-- Generado por JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: API KEY -->
+  <div class="modal-overlay hidden" id="modal-api">
+    <div class="modal-box">
+      <h3>🔑 Configurar API Key de Gemini</h3>
+      <p>Necesitás una API Key de Google Gemini para usar la función de transcripción con IA. Podés obtenerla gratis en
+        <a href="https://aistudio.google.com/app/apikey" target="_blank">aistudio.google.com</a>.
+      </p>
+      <input type="password" id="api-key-input" placeholder="Pegá tu API Key aquí…" />
+      <div class="modal-actions">
+        <button class="btn-ghost" id="btn-cancel-api">Cancelar</button>
+        <button class="btn-primary" id="btn-save-api">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: NUEVA CONSULTA -->
+  <div class="modal-overlay hidden" id="modal-nueva">
+    <div class="modal-box">
+      <h3>📅 Nueva Consulta</h3>
+      <div class="form-group">
+        <label>Fecha de la consulta</label>
+        <input type="date" id="nueva-fecha" />
+      </div>
+      <div class="form-group">
+        <label>Institución / Cooperativa</label>
+        <input type="text" id="nueva-inst" placeholder="Ej: Cooperativa La Barrereña" />
+      </div>
+      <div class="form-group">
+        <label>Ciudad / Localidad</label>
+        <input type="text" id="nueva-ciudad" placeholder="Ej: Eusebio Ayala" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-ghost" id="btn-cancel-nueva">Cancelar</button>
+        <button class="btn-primary" id="btn-save-nueva">Crear consulta</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast hidden" id="toast">
+    <span id="toast-msg"></span>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
